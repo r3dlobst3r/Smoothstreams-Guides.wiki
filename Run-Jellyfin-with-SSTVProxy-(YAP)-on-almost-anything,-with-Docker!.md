@@ -12,16 +12,27 @@
 
 * Follow the setup guide at https://hub.docker.com/r/hcgonzalezpr/SSTVProxy (YAP)
 * Something not documented is when you are setting the env variables "ie: -e TZ for the timezone" you need to set YAP_IP to the IP that your container will have, so that SSTVProxy (YAP) can actually start, if this is not set you will have a blank for your IP. Docker will set ips in order of creation, so if you use 
-`docker ps -q | xargs -n 1 docker inspect --format '{{ .Name }} {{range .NetworkSettings.Networks}} {{.IPAddress}}{{end}}' | sed 's#^/##';` you will be able to see what IPs are currently allocated, and add the next in the list to YAP_IP
-* If you forgot to do this, that's okay, you can get to the shell of the container `docker exec -it <mycontainer> bash` and execute `vi config/proxy-settings.json` and set the IP in there. After you are done with that, restart the container and all should be good.
+> docker ps -q | xargs -n 1 docker inspect --format '{{ .Name }} {{range .NetworkSettings.Networks}} {{.IPAddress}}{{end}}' | sed 's#^/##'; 
+
+you will be able to see what IPs are currently allocated, and add the next in the list to YAP_IP
+* If you forgot to do this, that's okay, you can get to the shell of the container 
+> docker exec -it "mycontainer" bash 
+
+and execute 
+
+> vi config/proxy-settings.json 
+
+and set the IP in there. After you are done with that, restart the container and all should be good.
 
 Note: you will NOT be able to use the YAP webUI in any meaningful way, since Docker will be bridging the connection to the containers and basically port forwarding from your device's IP to the Docker container's IP
 
 **So hopefully you now have a Jellyfin container and a YAP container, lets connect them and bask in the IPTV glory**
 
 * Go to Jellyfin and go to the server settings and select "Live TV"
-* Create a new M3U device and set the IP to `YAP.IP:PORT/sstv/playlist.m3u8` 
-* Add the EPG as XMLTV device. To avoid any EPG update issues, I pull straight from Smoothstreams: `https://fast-guide.smoothstreams.tv/altepg/xmltv5.xml.gz`
+* Create a new M3U device and set the IP to 
+> YAP.IP:PORT/sstv/playlist.m3u8 
+* Add the EPG as XMLTV device. To avoid any EPG update issues, I pull straight from Smoothstreams: 
+> https://fast-guide.smoothstreams.tv/altepg/xmltv5.xml.gz
 * Let the guide sync, and then you should have Smoothstreams running on Jellyfin, all in one program **Docker!**
 
 **If you are looking to use this from anywhere, you need to look into reverse proxying. I may add this as a guide later, but you can do all of this in Docker as well. This is pretty well documented on the internet.**
